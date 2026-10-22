@@ -4,11 +4,26 @@ Personal Claude Code customizations, shared between my machines through this rep
 
 ## footer-info status line
 
-A line at the bottom of the Claude Code screen, right-aligned and always in view:
+A line at the bottom of the Claude Code screen, always in view:
 
 ```
-claude-opus-5-5 · effort max · ctx 160k/1M (16%)
+5h 40% → 100% ~12:00 (resets 14:00) · 7d 27% · cache 57m        claude-opus-5-5 · effort max · ctx 160k/1M (16%)
 ```
+
+On the left, what is about to cost you:
+
+- **5h / 7d**: how much of your claude.ai subscription's 5-hour and weekly limits is used, as a
+  traffic light, and when the 5-hour window resets. When your pace would use a limit up **before**
+  it resets, the line says when, in red: `→ 100% ~12:00`. The 5-hour pace is that of the last half
+  hour (the window's average until there are five minutes of history); the weekly pace is the
+  week's average. The 5-hour history is a small file in the temp folder, shared by every session on
+  the machine, since they draw on one limit. Shown for Pro and Max subscriptions, which are the ones
+  Claude Code reports limits for;
+- **cache**: how long the prompt cache stays warm, yellow in its last 5 minutes. Once it is cold,
+  red with the tokens the next message has to write to the cache again, `cache cold (377k)`: with a
+  large context, reply before it goes cold.
+
+On the right, the session:
 
 - **model**: the session's model id, bold, in Claude orange;
 - **effort**: the session's live reasoning effort, in lilac. It includes `max`, which the model
@@ -75,6 +90,6 @@ of this repository). A mod could not do the one thing that mattered:
 
 | File | Does |
 | --- | --- |
-| `statusline/footer-info.js` | The status line: reads the session JSON Claude Code writes to stdin, prints the colored line right-aligned to `COLUMNS`. Broken input prints an error on the line instead of going blank. |
+| `statusline/footer-info.js` | The status line: reads the session JSON Claude Code writes to stdin and prints the colored line, the left part at the left and the right part at the right end of `COLUMNS`. Keeps the 5-hour history in `<temp>/claude-footer-info/five-hour.json`. Broken input prints an error on the line instead of going blank. |
 | `install.js` | Points `statusLine` in `settings.json` at the script above, after a backup. Leaves every other setting as it was, never replaces someone else's `statusLine` without `--force`, and refuses a `settings.json` that is not valid JSON. |
 | `statusline/footer-info.test.js`, `install.test.js` | Tests for both: `node --test` |
