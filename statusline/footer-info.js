@@ -21,6 +21,27 @@ const COLORS = {
 
 const SEPARATOR = ' · '
 
+// Cells the status line row keeps beside the text; FOOTER_INFO_MARGIN overrides it.
+const DEFAULT_MARGIN = 4
+
+const ANSI = /\x1b\[[0-9;]*m/g
+
+const visibleWidth = text => [...text.replace(ANSI, '')].length
+
+// Pushes the line to the right end of `columns` cells, `margin` of them left free. A line that
+// does not fit stays left. The reset in front keeps the padding from being trimmed as whitespace.
+const alignRight = (line, columns, margin) => {
+  const room = columns - margin - visibleWidth(line)
+
+  return room > 0 ? `${RESET}${' '.repeat(room)}${line}` : line
+}
+
+const readInt = value => {
+  const n = Number.parseInt(value ?? '', 10)
+
+  return Number.isNaN(n) || n < 0 ? undefined : n
+}
+
 const formatTokens = n => {
   if (n >= 1_000_000) {
     return `${Math.round(n / 100_000) / 10}M`
@@ -96,7 +117,7 @@ const render = (data, { isColored = true } = {}) =>
     .map(runs => runs.map(run => paint(run, isColored)).join(''))
     .join(paint({ text: SEPARATOR, dim: true }, isColored))
 
-module.exports = { contextTone, formatTokens, render }
+module.exports = { alignRight, contextTone, formatTokens, render, visibleWidth }
 
 if (require.main === module) {
   let raw = ''
@@ -104,11 +125,17 @@ if (require.main === module) {
   process.stdin.on('data', chunk => (raw += chunk))
   process.stdin.on('end', () => {
     const isColored = !process.env.NO_COLOR
+    let line
     try {
-      process.stdout.write(render(JSON.parse(raw), { isColored }))
+      line = render(JSON.parse(raw), { isColored })
     } catch (error) {
       // A broken line says so rather than going blank.
-      process.stdout.write(paint({ text: `footer-info: ${error.message}`, color: 'full' }, isColored))
+      line = paint({ text: `footer-info: ${error.message}`, color: 'full' }, isColored)
     }
+
+    // Claude Code sets COLUMNS to the terminal's width; without it the line stays left.
+    const columns = readInt(process.env.COLUMNS)
+    const margin = readInt(process.env.FOOTER_INFO_MARGIN) ?? DEFAULT_MARGIN
+    process.stdout.write(columns === undefined ? line : alignRight(line, columns, margin))
   })
 }
