@@ -1,0 +1,6 @@
+{
+  "name": "footer-info",
+  "version": "0.1.0",
+  "description": "Pins the model, its effort and the context window's fill under the prompt",
+  "author": { "name": "cppmyjob" }
+}
