@@ -1,6 +1,7 @@
 {
   "name": "footer-info",
-  "version": "0.1.0",
-  "description": "Pins the model, its effort and the context window's fill under the prompt",
-  "author": { "name": "cppmyjob" }
+  "version": "0.2.0",
+  "description": "Shows the model, its effort and the context window's fill at the right of the prompt footer",
+  "author": { "name": "cppmyjob" },
+  "types": "./types/index.d.ts"
 }
