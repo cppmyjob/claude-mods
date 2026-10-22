@@ -1,45 +1,57 @@
 # claude-mods
 
-Claude Code mods (function-hook plugins), published as one marketplace.
+Personal Claude Code customizations.
 
-## footer-info
+## footer-info status line
 
-Pins one line under the prompt, beside the engine's own notices, so it is always in view:
-
-```
-Opus 5.5 · effort xhigh · ctx 84k/200k (42%)
-```
-
-- **model**: the main loop's model, as `/model` shows it;
-- **effort**: what the last request was sent with (any silent downgrade included); after `/effort`
-  or a settings change, the new `effortLevel` until the next request;
-- **ctx**: input tokens of the last response over the model's context window, as the status line
-  counts them; `-` until the first response of a fresh or just-compacted window.
-
-Refreshed every 2 seconds and after every turn of the main loop.
-
-## Install
-
-At the prompt of a terminal session:
+One line under the prompt, always in view:
 
 ```
-/plugin install footer-info --marketplace cppmyjob/claude-mods
+claude-opus-5-5 · effort max · ctx 160k/1M (16%)
 ```
 
-Answer `y` to add the marketplace, then pick the user scope.
+- **model**: `model.id`, bold, in Claude orange;
+- **effort**: the session's live reasoning effort, in lilac. It includes `max`, which the model
+  picker (alt+p) and `/effort` keep for the session only and never write to settings;
+- **ctx**: input tokens of the last response over the context window, colored by fill: green under
+  50%, yellow under 80%, red from 80%. It reads `-` before the first response and right after
+  `/compact`.
 
-From a shell:
+The colors are Claude Code's dark theme. Set `NO_COLOR=1` to turn them off.
+
+Claude Code re-runs the line on its own events (a new message, a model picker change, ...) and,
+as `install.js` sets it, every 2 seconds besides.
+
+### Install
+
+Needs Node.js 18 or newer.
 
 ```
-claude plugin install footer-info --marketplace cppmyjob/claude-mods
+git clone https://github.com/cppmyjob/claude-mods.git
+cd claude-mods
+node install.js
 ```
 
-In the desktop app, where `/plugin` does not run: click + next to the prompt box, then Plugins,
-Add marketplace with `cppmyjob/claude-mods`, then Add plugin.
+`install.js` backs `settings.json` up, then points its `statusLine` at
+`statusline/footer-info.js` in this folder. Run it again after moving the folder.
 
-## Develop
+| Option | Effect |
+| --- | --- |
+| `--interval N` | re-run every N seconds besides the events (default 2) |
+| `--force` | replace a `statusLine` that is not this one |
+| `--uninstall` | remove the `statusLine`, only if it is this one |
+
+Settings are `$CLAUDE_CONFIG_DIR/settings.json`, or `~/.claude/settings.json`.
+
+### Why a status line and not a mod
+
+The first two commits built this as a Claude Code mod drawn in the prompt footer. A mod cannot read
+an effort the session holds without settings (`max`) until the next request is sent:
+[anthropics/claude-code#101797](https://github.com/anthropics/claude-code/issues/101797). The
+status line's input carries it live.
+
+### Test
 
 ```
-claude plugin validate plugins/footer-info
-claude plugin test plugins/footer-info
+node --test
 ```
