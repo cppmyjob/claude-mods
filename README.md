@@ -1,6 +1,13 @@
 # claude-mods
 
-Personal Claude Code customizations, shared between my machines through this repository.
+A status line for Claude Code: when your pace would use up your subscription's 5-hour or weekly
+limit before it resets, how long the prompt cache stays warm, and the session's model, live
+reasoning effort and context fill. It takes three commands to [install](#install-on-a-machine).
+
+![The status line in Claude Code: its left and right parts stacked, each part labeled](statusline/footer-info.png)
+
+The repository holds my Claude Code customizations, shared between my machines; for now, this
+status line.
 
 ## footer-info status line
 
@@ -38,6 +45,10 @@ message, a change in the model picker, ...) and, as `install.js` sets it up, eve
 ### Install on a machine
 
 Needs Node.js 18 or newer.
+
+Tried on Windows 11 only, with Node 24. Nothing in it is Windows-specific: it uses Node's own file
+and path functions and checks no platform. Still, macOS and Linux are untried, so an issue saying
+how it went there is welcome.
 
 ```
 git clone https://github.com/cppmyjob/claude-mods.git
@@ -93,3 +104,4 @@ of this repository). A mod could not do the one thing that mattered:
 | `statusline/footer-info.js` | The status line: reads the session JSON Claude Code writes to stdin and prints the colored line, the left part at the left and the right part at the right end of `COLUMNS`. Keeps the 5-hour history in `<temp>/claude-footer-info/five-hour.json`. Broken input prints an error on the line instead of going blank. |
 | `install.js` | Points `statusLine` in `settings.json` at the script above, after a backup. Leaves every other setting as it was, never replaces someone else's `statusLine` without `--force`, and refuses a `settings.json` that is not valid JSON. |
 | `statusline/footer-info.test.js`, `install.test.js` | Tests for both: `node --test` |
+| `statusline/footer-info.png` | The picture at the top of this README: a real screenshot of the line, cut in two and labeled. |
