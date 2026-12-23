@@ -6,8 +6,9 @@ reasoning effort and context fill. It takes three commands to [install](#install
 
 ![The status line in Claude Code: its left and right parts stacked, each part labeled](statusline/footer-info.png)
 
-The repository holds my Claude Code customizations, shared between my machines; for now, this
-status line.
+The repository holds my Claude Code customizations, shared between my machines: this status line,
+and [receipt](#receipt-mod), a mod that writes under every answer about what it cost and what the
+money went on.
 
 ## footer-info status line
 
@@ -97,11 +98,77 @@ of this repository). A mod could not do the one thing that mattered:
   only `agent` and `subagentStatusLine`. That is why installing takes a clone and `install.js`, not
   one `/plugin install` line.
 
-### What is in this repository
+## receipt mod
+
+One line under every answer: how long it took, about what it cost, and what the money went on.
+
+```
+∷ receipt: waiting for 2 background agents · ≈$0.42 · new text 61%, answer 27%, history 12%
+∷ receipt: 3m 12s · done 2:27 PM · ≈$2.00 · answer 46%, history 35%, new text 19%
+∷ receipt: 56m 3s · done 9:05 AM · ≈$10.00 in all · agents 68%: Explore 27%, general-purpose 21%, others 20% · history 18% · rest 14%
+∷ receipt: 6m 20s · done 8:54 AM · ≈$5.00 · cache rebuild 70%: the chat sat idle for 3h · history 20% · rest 10%
+```
+
+To install it, in Claude Code:
+
+```
+/plugin install receipt --marketplace cppmyjob/claude-mods
+```
+
+- **3m 12s · done 2:27 PM**: how long it took from your question to the end of the work, background
+  agents included, and when that was. An answer that leaves agents at work names them instead. The
+  receipt takes the place of Claude Code's own line that says so (`Baked for 3m 12s`), which ctrl+o
+  still shows;
+- **≈$**: Claude Code's own estimate at API prices for what was spent since the last receipt. The
+  answer that ends background work has the sum since your question instead: `≈$10.00 in all`. On a
+  subscription it says how large the answer was, not what you pay;
+- **agents**: subagents, by type. `background work` is a workflow's agents and Claude Code's own;
+- **history**: reading the chat so far again, which every step does;
+- **cache rebuild**: writing it to the prompt cache again once the cache is lost, which costs 40
+  times as much as reading it (Opus 5.6). Where the cause is known the line names it: a pause, a
+  switched model, the server;
+- **new text**: what came into the chat, such as your message, files and command output;
+- **answer**: what Claude wrote, its thinking included;
+- **5h / 7d +N%**: how far your limit moved, for accounts that report one. Other sessions running at
+  the same time move it too.
+
+The largest part says why once it took half of an answer worth a dollar or more. The line is not
+sent to the model, so it costs nothing.
+
+The split needs the model's price. For a model newer than the mod the line has the sum and the
+agents alone, until `plugins/receipt/hooks/prices.ts` lists it.
+
+### Display modes
+
+The status line shows the mode and the key that switches it: `receipt full (ctrl+x v)`. It joins the
+status line you have, this repository's or another, or stands there alone; on a narrow terminal it
+takes a row of its own.
+
+| Mode | Under an answer |
+| --- | --- |
+| `full` | the time, the sum and what it went on |
+| `short` | the time and the sum |
+| `off` | Claude Code's own line; the row that offers to compact is gone too |
+
+A switch changes every receipt on the screen at once, and holds in later sessions too. `/receipt`
+switches as well, and `/receipt short` goes straight to one.
+
+### A large chat
+
+From 300k tokens of chat on, a row above the prompt offers to compact it: `[ Compact now ]`, or
+`[ Later ]`, which hides the row until the chat has grown by another 100k. The mod never compacts on
+its own. The size is the mod's `compactAt` option; 0 turns the row off.
+
+Tried in the terminal on Windows 11 with Claude Code 2.1.357; other systems, the desktop app and the
+editors are untried.
+
+## What is in this repository
 
 | File | Does |
 | --- | --- |
 | `statusline/footer-info.js` | The status line: reads the session JSON Claude Code writes to stdin and prints the colored line, the left part at the left and the right part at the right end of `COLUMNS`. Keeps the 5-hour history in `<temp>/claude-footer-info/five-hour.json`. Broken input prints an error on the line instead of going blank. |
 | `install.js` | Points `statusLine` in `settings.json` at the script above, after a backup. Leaves every other setting as it was, never replaces someone else's `statusLine` without `--force`, and refuses a `settings.json` that is not valid JSON. |
 | `statusline/footer-info.test.js`, `install.test.js` | Tests for both: `node --test` |
+| `plugins/receipt` | The receipt mod: `hooks/register.tsx` listens to Claude Code and draws the row, `hooks/receipt.ts` counts and words the line, `hooks/switch.ts` adds the mode to the status line, `hooks/prices.ts` holds the list prices. Its tests: `claude plugin test plugins/receipt` |
+| `.claude-plugin/marketplace.json` | Lets `/plugin install` find the mod. |
 | `statusline/footer-info.png` | The picture at the top of this README: a real screenshot of the line, cut in two and labeled. |

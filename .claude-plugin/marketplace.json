@@ -1,0 +1,12 @@
+{
+  "name": "claude-mods",
+  "owner": { "name": "cppmyjob" },
+  "description": "Claude Code mods by cppmyjob",
+  "plugins": [
+    {
+      "name": "receipt",
+      "source": "./plugins/receipt",
+      "description": "A line under every answer: about what it cost, and what the money went on"
+    }
+  ]
+}

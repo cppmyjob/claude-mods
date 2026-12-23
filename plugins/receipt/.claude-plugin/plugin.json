@@ -1,0 +1,16 @@
+{
+  "name": "receipt",
+  "version": "0.1.0",
+  "description": "A line under every answer: about what it cost, and what the money went on",
+  "author": { "name": "cppmyjob" },
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "compactAt": {
+      "type": "number",
+      "title": "Offer to compact from",
+      "description": "Chat size in tokens from which a \"Compact now\" button shows above the prompt; 0 never shows it",
+      "default": 300000
+    }
+  }
+}
