@@ -1,14 +1,19 @@
 # claude-mods
 
-A status line for Claude Code: when your pace would use up your subscription's 5-hour or weekly
-limit before it resets, how long the prompt cache stays warm, and the session's model, live
-reasoning effort and context fill. It takes three commands to [install](#install-on-a-machine).
+Two things for Claude Code that say what it costs you:
+
+- **[footer-info](#footer-info-status-line)**, a status line: when your pace would use up your
+  subscription's 5-hour or weekly limit before it resets, how long the prompt cache stays warm, and
+  the session's model, live reasoning effort and context fill. It takes three commands to
+  [install](#install-on-a-machine).
+- **[receipt](#receipt-mod)**, a mod: under every answer, how long it took, about what it cost and
+  what the money went on. It takes one command to install.
 
 ![The status line in Claude Code: its left and right parts stacked, each part labeled](statusline/footer-info.png)
 
-The repository holds my Claude Code customizations, shared between my machines: this status line,
-and [receipt](#receipt-mod), a mod that writes under every answer about what it cost and what the
-money went on.
+![The receipt under an answer in Claude Code and the switch in the status line, each part labeled](plugins/receipt/receipt.png)
+
+They are my Claude Code customizations, shared between my machines. Each works without the other.
 
 ## footer-info status line
 
@@ -171,4 +176,5 @@ editors are untried.
 | `statusline/footer-info.test.js`, `install.test.js` | Tests for both: `node --test` |
 | `plugins/receipt` | The receipt mod: `hooks/register.tsx` listens to Claude Code and draws the row, `hooks/receipt.ts` counts and words the line, `hooks/switch.ts` adds the mode to the status line, `hooks/prices.ts` holds the list prices. Its tests: `claude plugin test plugins/receipt` |
 | `.claude-plugin/marketplace.json` | Lets `/plugin install` find the mod. |
-| `statusline/footer-info.png` | The picture at the top of this README: a real screenshot of the line, cut in two and labeled. |
+| `statusline/footer-info.png` | The first picture at the top of this README: a real screenshot of the line, cut in two and labeled. |
+| `plugins/receipt/receipt.png` | The second one: the text and colors of a real session's terminal, cut to fit and labeled. |
