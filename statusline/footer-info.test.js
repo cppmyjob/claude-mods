@@ -103,6 +103,16 @@ test('the right part names model, effort and context', () => {
   assert.equal(render(session(), { isColored: false }), 'claude-opus-5-5 · effort max · ctx 160k/1M (16%)')
 })
 
+test('the window is named only when the percentage counts against it', () => {
+  const context = (total_input_tokens, used_percentage) =>
+    render(session({ context_window: { ...session().context_window, total_input_tokens, used_percentage } }), { isColored: false })
+  // Claude Code 2.1.336 and later counts against the auto-compact window: 400k by default on a 1M model.
+  assert.equal(context(300_010, 75), 'claude-opus-5-5 · effort max · ctx 300k (75%)')
+  assert.equal(context(20_000, 5), 'claude-opus-5-5 · effort max · ctx 20k (5%)')
+  // Set to the whole window, as /autocompact 1m does.
+  assert.equal(context(316_000, 32), 'claude-opus-5-5 · effort max · ctx 316k/1M (32%)')
+})
+
 test('before the first response, and right after /compact, the context reads as a dash', () => {
   const fresh = session({
     context_window: { total_input_tokens: 0, context_window_size: 200_000, used_percentage: null, current_usage: null },

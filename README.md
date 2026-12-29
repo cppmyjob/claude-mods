@@ -35,9 +35,11 @@ On the right, the session:
 - **model**: the session's model id, bold, in Claude orange;
 - **effort**: the session's live reasoning effort, in lilac. It includes `max`, which the model
   picker (alt+p) and `/effort` keep for the current session only and never write to settings;
-- **ctx**: input tokens of the last response over the model's context window, colored by fill:
-  green under 50%, yellow under 80%, red from 80%. It reads `-` before the first response and
-  right after `/compact`.
+- **ctx**: input tokens of the last response, and how full the context is: green under 50%, yellow
+  under 80%, red from 80%. The percentage is Claude Code's own and counts up to the point where it
+  compacts the conversation, 400k tokens by default on a model with a 1M window: `300k (75%)`. Where
+  that point is the whole window, as after `/autocompact 1m`, the window is named too:
+  `316k/1M (32%)`. It reads `-` before the first response and right after `/compact`.
 
 The colors are Claude Code's dark theme. Claude Code re-runs the line on its own events (a new
 message, a change in the model picker, ...) and, as `install.js` sets it up, every 2 seconds besides.
@@ -46,9 +48,9 @@ message, a change in the model picker, ...) and, as `install.js` sets it up, eve
 
 Needs Node.js 18 or newer.
 
-Tried on Windows 11 only, with Node 24. Nothing in it is Windows-specific: it uses Node's own file
-and path functions and checks no platform. Still, macOS and Linux are untried, so an issue saying
-how it went there is welcome.
+Tried on Windows 11 with Node 24. On Linux, with Node 18, the tests and the installer pass, but the
+line has not been seen inside Claude Code there. macOS is untried, so an issue saying how it went is
+welcome.
 
 ```
 git clone https://github.com/cppmyjob/claude-mods.git
@@ -86,7 +88,8 @@ It started as a Claude Code mod (a hooks module drawing in the prompt footer; th
 of this repository). A mod could not do the one thing that mattered:
 
 - **It cannot see `max` effort.** The mods API has no way to read the session's current effort
-  ([anthropics/claude-code#101797](https://github.com/anthropics/claude-code/issues/101797), open).
+  ([anthropics/claude-code#101797](https://github.com/anthropics/claude-code/issues/101797), closed as
+  stale).
   A mod reads the persisted `effortLevel` and `modelSettings` from settings, and the effort of a
   request once it is sent. `max` is session-only by design, never written to settings, so a mod
   shows the old level until the next message.

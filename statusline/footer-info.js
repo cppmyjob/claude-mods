@@ -231,9 +231,15 @@ const rightParts = data => {
     const percent = isFresh || !isNumber(ctx.used_percentage) ? undefined : Math.round(ctx.used_percentage)
     const suffix = percent === undefined ? '' : ` (${percent}%)`
 
+    // Since Claude Code 2.1.336 the percentage counts against the auto-compact window, 400k by default
+    // on a 1M model. Beside "/1M" it would look like a wrong sum, so the window is left out then.
+    const ofWindow = ((ctx.total_input_tokens ?? 0) * 100) / ctx.context_window_size
+    const isOfWindow = percent === undefined || Math.abs(percent - ofWindow) <= 1
+    const size = isOfWindow ? `/${formatTokens(ctx.context_window_size)}` : ''
+
     result.push([
       { text: 'ctx ', dim: true },
-      { text: `${used}/${formatTokens(ctx.context_window_size)}${suffix}`, color: levelTone(percent) },
+      { text: `${used}${size}${suffix}`, color: levelTone(percent) },
     ])
   }
 
