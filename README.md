@@ -6,6 +6,8 @@ reasoning effort and context fill. It takes three commands to [install](#install
 
 ![The status line in Claude Code: its left and right parts stacked, each part labeled](statusline/footer-info.png)
 
+On my blog: [why I made it](https://nomagic.dev/posts/claude-code-status-line/).
+
 The repository holds my Claude Code customizations, shared between my machines; for now, this
 status line.
 
